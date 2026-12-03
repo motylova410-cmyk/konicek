@@ -16,7 +16,7 @@ a `podklady/skica.png`. Složku `podklady/` nemaž ani nepřesouvej.
 - Logika bez Reactu patří do `src/lib/` a má test vedle (`*.test.ts`).
 - Texty v UI česky a s humorem, kód anglicky.
 - Barvy, fonty a zaoblení jen z design tokenů (proměnných) v `src/index.css` (`@theme`).
-- Žádné nové závislosti bez zeptání. `motion` ze zadání zatím není nainstalovaný.
+- Žádné nové závislosti bez zeptání. Animace a tahání dělá `motion` (import z `motion/react`).
 - Než řekneš „hotovo“, musí projít `npm run build` a `npm test`.
 - Commity malé, zprávy česky v rozkazovacím způsobu.
 - Vzhled teplý, žádný fialový gradient ani „AI vzhled“; hlavně mobil, ale hezky i na počítači.

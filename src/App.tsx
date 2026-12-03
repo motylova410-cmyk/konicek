@@ -1,27 +1,42 @@
+import { AnimatePresence } from 'motion/react';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { AppHeader } from './components/AppHeader';
 import { DecisionButtons } from './components/DecisionButtons';
-import { HorseCard } from './components/HorseCard';
-import { horses } from './data/horses';
-import { nextIndex } from './lib/horseDeck';
-import { addMatch } from './lib/matches';
+import { EmptyDeck } from './components/EmptyDeck';
+import { MatchDialog } from './components/MatchDialog';
+import { SwipeCard } from './components/SwipeCard';
+import { horses, type Horse } from './data/horses';
+import {
+  decide,
+  getMatches,
+  getRemaining,
+  isMatch,
+  type Decision,
+} from './lib/decisions';
+import { browserStorage, loadDecisions, saveDecisions } from './lib/storage';
 
 export default function App() {
-  const [index, setIndex] = useState(0);
-  const [matches, setMatches] = useState<string[]>([]);
-  const horse = horses[index];
+  const [decisions, setDecisions] = useState(() =>
+    loadDecisions(browserStorage()),
+  );
+  const [direction, setDirection] = useState<Decision>('like');
+  const [matched, setMatched] = useState<Horse | null>(null);
+  const horse = getRemaining(horses, decisions).at(0);
 
-  const pass = () => setIndex((i) => nextIndex(i, horses.length));
-  const like = () => {
-    setMatches((current) => addMatch(current, horse));
-    pass();
+  useEffect(() => saveDecisions(browserStorage(), decisions), [decisions]);
+
+  const choose = (decision: Decision) => {
+    if (!horse || matched) return;
+    setDirection(decision);
+    setDecisions((current) => decide(current, horse.id, decision));
+    if (isMatch(horse, decision)) setMatched(horse);
   };
 
   const handleKey = useEffectEvent((event: KeyboardEvent) => {
     // Leave browser shortcuts (Alt+← is "back") and held-down keys alone.
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === 'ArrowLeft') pass();
-    if (event.key === 'ArrowRight') like();
+    if (event.key === 'ArrowLeft') choose('pass');
+    if (event.key === 'ArrowRight') choose('like');
   });
 
   useEffect(() => {
@@ -31,15 +46,44 @@ export default function App() {
   }, []);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-6 py-4">
-      <AppHeader matchCount={matches.length} />
-      <HorseCard horse={horse} />
-      <div className="sticky bottom-4 py-2">
-        <DecisionButtons onPass={pass} onLike={like} />
-      </div>
-      <p aria-live="polite" className="sr-only">
-        Na řadě je {horse.name}.
-      </p>
-    </main>
+    // Clipped so that a card flying away never makes the page scroll sideways.
+    <div className="overflow-x-clip">
+      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-6 py-4">
+        <AppHeader matchCount={getMatches(horses, decisions).length} />
+
+        {horse ? (
+          <>
+            {/* Both cards share one grid cell while one leaves and the next arrives. */}
+            <div className="grid max-h-176 flex-1 grid-cols-1">
+              <AnimatePresence initial={false} custom={direction}>
+                <SwipeCard
+                  key={horse.id}
+                  horse={horse}
+                  direction={direction}
+                  onDecide={choose}
+                />
+              </AnimatePresence>
+            </div>
+            <div className="sticky bottom-4 py-2">
+              <DecisionButtons
+                onPass={() => choose('pass')}
+                onLike={() => choose('like')}
+              />
+            </div>
+          </>
+        ) : (
+          // Waits for the match dialog, so that it can take focus.
+          !matched && <EmptyDeck onRestart={() => setDecisions({})} />
+        )}
+
+        {matched && (
+          <MatchDialog horse={matched} onClose={() => setMatched(null)} />
+        )}
+
+        <p aria-live="polite" className="sr-only">
+          {horse ? `Na řadě je ${horse.name}.` : 'Koně došli.'}
+        </p>
+      </main>
+    </div>
   );
 }
