@@ -4,6 +4,7 @@ import { AppHeader } from './components/AppHeader';
 import { DecisionButtons } from './components/DecisionButtons';
 import { EmptyDeck } from './components/EmptyDeck';
 import { MatchDialog } from './components/MatchDialog';
+import { MatchList } from './components/MatchList';
 import { SwipeCard } from './components/SwipeCard';
 import { horses, type Horse } from './data/horses';
 import {
@@ -21,12 +22,15 @@ export default function App() {
   );
   const [direction, setDirection] = useState<Decision>('like');
   const [matched, setMatched] = useState<Horse | null>(null);
+  // 'back' is the swiping screen again, after a visit to the matches.
+  const [screen, setScreen] = useState<'swipe' | 'matches' | 'back'>('swipe');
+  const matches = getMatches(horses, decisions);
   const horse = getRemaining(horses, decisions).at(0);
 
   useEffect(() => saveDecisions(browserStorage(), decisions), [decisions]);
 
   const choose = (decision: Decision) => {
-    if (!horse || matched) return;
+    if (!horse || matched || screen === 'matches') return;
     setDirection(decision);
     setDecisions((current) => decide(current, horse.id, decision));
     if (isMatch(horse, decision)) setMatched(horse);
@@ -49,40 +53,50 @@ export default function App() {
     // Clipped so that a card flying away never makes the page scroll sideways.
     <div className="overflow-x-clip">
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-6 py-4">
-        <AppHeader matchCount={getMatches(horses, decisions).length} />
-
-        {horse ? (
-          <>
-            {/* Both cards share one grid cell while one leaves and the next arrives. */}
-            <div className="grid max-h-176 flex-1 grid-cols-1">
-              <AnimatePresence initial={false} custom={direction}>
-                <SwipeCard
-                  key={horse.id}
-                  horse={horse}
-                  direction={direction}
-                  onDecide={choose}
-                />
-              </AnimatePresence>
-            </div>
-            <div className="sticky bottom-4 py-2">
-              <DecisionButtons
-                onPass={() => choose('pass')}
-                onLike={() => choose('like')}
-              />
-            </div>
-          </>
+        {screen === 'matches' ? (
+          <MatchList matches={matches} onBack={() => setScreen('back')} />
         ) : (
-          // Waits for the match dialog, so that it can take focus.
-          !matched && <EmptyDeck onRestart={() => setDecisions({})} />
-        )}
+          <>
+            <AppHeader
+              matchCount={matches.length}
+              onShowMatches={() => setScreen('matches')}
+              focusMatches={screen === 'back'}
+            />
 
-        {matched && (
-          <MatchDialog horse={matched} onClose={() => setMatched(null)} />
-        )}
+            {horse ? (
+              <>
+                {/* Both cards share one grid cell while one leaves and the next arrives. */}
+                <div className="grid max-h-176 flex-1 grid-cols-1">
+                  <AnimatePresence initial={false} custom={direction}>
+                    <SwipeCard
+                      key={horse.id}
+                      horse={horse}
+                      direction={direction}
+                      onDecide={choose}
+                    />
+                  </AnimatePresence>
+                </div>
+                <div className="sticky bottom-4 py-2">
+                  <DecisionButtons
+                    onPass={() => choose('pass')}
+                    onLike={() => choose('like')}
+                  />
+                </div>
+              </>
+            ) : (
+              // Waits for the match dialog, so that it can take focus.
+              !matched && <EmptyDeck onRestart={() => setDecisions({})} />
+            )}
 
-        <p aria-live="polite" className="sr-only">
-          {horse ? `Na řadě je ${horse.name}.` : 'Koně došli.'}
-        </p>
+            {matched && (
+              <MatchDialog horse={matched} onClose={() => setMatched(null)} />
+            )}
+
+            <p aria-live="polite" className="sr-only">
+              {horse ? `Na řadě je ${horse.name}.` : 'Koně došli.'}
+            </p>
+          </>
+        )}
       </main>
     </div>
   );
