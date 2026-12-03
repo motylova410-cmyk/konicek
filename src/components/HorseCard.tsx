@@ -6,22 +6,34 @@ type HorseCardProps = {
 };
 
 export function HorseCard({ horse }: HorseCardProps) {
+  const title = `${horse.name}, ${horse.age}`;
+  // Long titles get a smaller size so they stay on one line on narrow phones.
+  const titleSize =
+    title.length > 13
+      ? 'text-3xl'
+      : title.length > 10
+        ? 'text-4xl'
+        : 'text-5xl';
+
   return (
     <article
       aria-labelledby="horse-name"
-      className="flex max-h-176 flex-1 flex-col rounded-card bg-milk p-2 shadow-card"
+      className="flex max-h-176 flex-1 flex-col overflow-hidden rounded-card bg-milk shadow-card"
     >
-      <div className="relative min-h-72 flex-1 overflow-hidden rounded-photo">
+      <div className="relative min-h-72 flex-1 [@media(max-height:700px)]:min-h-56">
         <img
           src={`${import.meta.env.BASE_URL}${horse.photo}`}
           alt={`Portrét: ${horse.name}`}
-          className="absolute inset-0 size-full object-cover"
+          className="absolute inset-0 size-full object-cover [@media(max-height:700px)]:object-[50%_60%]"
         />
       </div>
 
-      <div className="px-3 pt-3 pb-2">
-        <h2 id="horse-name" className="font-display text-4xl leading-tight">
-          {horse.name}, {horse.age}
+      <div className="border-t-2 border-dashed border-chestnut/40 px-5 pt-3 pb-4">
+        <h2
+          id="horse-name"
+          className={`font-display ${titleSize} leading-tight`}
+        >
+          {title}
         </h2>
         <p className="font-extrabold">
           {horse.breed} · {formatNumber(horse.distanceKm)} km od tebe
