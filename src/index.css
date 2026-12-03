@@ -1,1 +1,36 @@
 @import 'tailwindcss';
+
+@theme {
+  /* Only our own tokens: the default Tailwind palette, fonts, radii and shadows are off. */
+  --color-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  /* hay, carrot, pink muzzle, chestnut coat, oat milk */
+  --color-hay: #f7d679;
+  --color-straw: #fceab0;
+  --color-carrot: #f26a1b;
+  --color-pink: #e83e75;
+  --color-blush: #ffd3df;
+  --color-chestnut: #43210f;
+  --color-milk: #fffaf0;
+
+  --font-display: 'Shrikhand', Georgia, serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+
+  --radius-card: 2rem;
+  --radius-photo: 1.5rem;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1.25rem 2.5rem -1rem rgb(67 33 15 / 0.35);
+  --shadow-button: 0 0.75rem 1.5rem -0.5rem rgb(67 33 15 / 0.4);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-hay);
+    color: var(--color-chestnut);
+    font-family: var(--font-body);
+  }
+}
