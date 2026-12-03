@@ -144,4 +144,15 @@ export const horses: Horse[] = [
     interests: ['houpání', 'Vánoce', 'dětský pokoj'],
     photo: 'kone/hopik.svg',
   },
+  {
+    id: 'hrmot',
+    name: 'Hřmot',
+    age: 13,
+    breed: 'Exmoorský pony',
+    distanceKm: 66,
+    likesYou: true,
+    bio: 'Malý pony, velký rámus. Headbanguju tak, že mi lítá hříva. Jdeš se mnou do kotle?',
+    interests: ['metal', 'festivaly', 'headbanging'],
+    photo: 'kone/hrmot.svg',
+  },
 ];
